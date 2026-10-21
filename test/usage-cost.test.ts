@@ -51,12 +51,18 @@ test("usage-cost snapshot computes context percent and burn-rate status when sou
   assert.equal(usage.periods.find((item) => item.key === "today")?.sourceStatus, "connected");
 });
 
-test("usage-cost built-in catalog resolves current MiniMax context windows", async () => {
+test("usage-cost built-in catalog resolves Flash first while preserving current MiniMax models", async () => {
   const { computeUsageCostSnapshot, getBuiltInModelContextCatalogForSmoke } = await import(
     "../src/runtime/usage-cost"
   );
   const catalog = getBuiltInModelContextCatalogForSmoke();
+  assert.deepEqual(
+    catalog.map((entry) => entry.match),
+    ["minimax-m3.1-flash", "minimax-m3", "minimax-m2.7"],
+  );
+
   const cases = [
+    { model: "MiniMax-M3.1-Flash", contextWindowTokens: 1_000_000 },
     { model: "MiniMax-M3", contextWindowTokens: 1_000_000 },
     { model: "MiniMax-M2.7", contextWindowTokens: 204_800 },
   ];
@@ -72,6 +78,14 @@ test("usage-cost built-in catalog resolves current MiniMax context windows", asy
     assert.equal(usage.contextWindows[0]?.provider, "MiniMax");
     assert.equal(usage.contextWindows[0]?.dataStatus, "connected");
   }
+
+  const configuredOverride = computeUsageCostSnapshot(
+    buildSnapshotFixture({ model: "minimax-m3.1-flash" }),
+    [],
+    [{ match: "minimax-m3.1-flash", contextWindowTokens: 123_456, provider: "Configured" }],
+  );
+  assert.equal(configuredOverride.contextWindows[0]?.contextLimitTokens, 123_456);
+  assert.equal(configuredOverride.contextWindows[0]?.provider, "Configured");
 });
 
 test("usage-cost snapshot uses runtime session events for real requests, trends, and breakdown rows", async () => {

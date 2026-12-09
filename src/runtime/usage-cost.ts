@@ -201,6 +201,11 @@ interface ModelContextCatalogEntry {
 
 const BUILT_IN_MODEL_CONTEXT_CATALOG: readonly ModelContextCatalogEntry[] = [
   {
+    match: "minimax-m4",
+    contextWindowTokens: 1_000_000,
+    provider: "MiniMax",
+  },
+  {
     match: "minimax-m3.1-flash",
     contextWindowTokens: 1_000_000,
     provider: "MiniMax",

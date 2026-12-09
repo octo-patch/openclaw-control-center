@@ -58,10 +58,11 @@ test("usage-cost built-in catalog resolves Flash first while preserving current 
   const catalog = getBuiltInModelContextCatalogForSmoke();
   assert.deepEqual(
     catalog.map((entry) => entry.match),
-    ["minimax-m3.1-flash", "minimax-m3", "minimax-m2.7"],
+    ["minimax-m4", "minimax-m3.1-flash", "minimax-m3", "minimax-m2.7"],
   );
 
   const cases = [
+    { model: "MiniMax-M4", contextWindowTokens: 1_000_000 },
     { model: "MiniMax-M3.1-Flash", contextWindowTokens: 1_000_000 },
     { model: "MiniMax-M3", contextWindowTokens: 1_000_000 },
     { model: "MiniMax-M2.7", contextWindowTokens: 204_800 },
